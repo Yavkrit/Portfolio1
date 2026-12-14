@@ -1,240 +1,188 @@
-import { useRef, useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import AOS from 'aos';
-import 'aos/dist/aos.css';
-import { Mail, Download, Play, Pause, ChevronDown, Volume2 } from 'lucide-react';
-import { GithubIcon, LinkedinIcon } from './icons/BrandIcons';
-import heroVideo from '../assets/hero video/yavkrit-hero.mp4';
-import { heroContent, personalInfo, socialLinks } from '../data/portfolioData';
+import { personalInfo } from '../data/portfolioData';
 
-const Hero = () => {
-  const videoRef = useRef(null);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [isMuted, setIsMuted] = useState(true);
+const ROLES = [
+  'firmware systems', 'THz imaging pipelines', 'embedded camera platforms',
+  'biomedical AI models', 'Linux-based systems', 'real-time RTOS applications',
+];
+const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+function useRoleCycle() {
+  const [text, setText] = useState(ROLES[0]);
   useEffect(() => {
-    AOS.init({
-      duration: 1000,
-      once: true,
-      easing: 'ease-out'
-    });
-    // Video does NOT autoplay anymore — it starts muted (silent while paused
-    // anyway) and unmutes only on a direct user click, which browsers permit.
+    if (reduced()) return undefined;
+    let i = 0; let timer; let alive = true;
+    const wait = (ms) => new Promise((r) => { timer = setTimeout(r, ms); });
+    (async () => {
+      while (alive) {
+        await wait(2400);
+        if (document.hidden) continue;
+        let cur = ROLES[i];
+        while (alive && cur.length) { cur = cur.slice(0, -1); setText(cur); await wait(18); }
+        i = (i + 1) % ROLES.length;
+        const next = ROLES[i];
+        for (let n = 1; alive && n <= next.length; n += 1) { setText(next.slice(0, n)); await wait(38); }
+      }
+    })();
+    return () => { alive = false; clearTimeout(timer); };
+  }, []);
+  return text;
+}
+
+function useWave(ref) {
+  useEffect(() => {
+    const c = ref.current;
+    if (!c?.getContext) return undefined;
+    const ctx = c.getContext('2d');
+    const root = document.documentElement;
+    let w = 0; let h = 0; let t = 0; let raf = 0; let visible = true;
+    const reduce = reduced();
+    const colors = () => {
+      const cs = getComputedStyle(root);
+      return { fg: cs.getPropertyValue('--fg').trim(), accent: cs.getPropertyValue('--accent').trim() };
+    };
+    let col = colors();
+    const line = (baseY, amp, freq, speed, phase, color, alpha, width) => {
+      ctx.beginPath(); ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.lineWidth = width;
+      const step = Math.max(4, w / 260);
+      for (let x = -10; x <= w + 10; x += step) {
+        const nx = x / w;
+        const env = Math.exp(-(((nx - 0.55) / 0.34) ** 2));
+        const y = baseY + Math.sin(nx * freq + t * speed + phase) * amp * env
+          + Math.sin(nx * freq * 2.3 - t * speed * 0.7 + phase) * amp * 0.25 * env;
+        if (x <= -10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    };
+    const draw = () => {
+      ctx.clearRect(0, 0, w, h);
+      const base = h * 0.72;
+      for (let k = 0; k < 5; k += 1) line(base + k * 7, 26 + k * 4, 9 + k * 0.6, 0.6 + k * 0.05, k * 0.7, col.fg, 0.05 + (4 - k) * 0.012, 1);
+      line(base, 34, 10, 0.8, 0.3, col.accent, 0.55, 1.4);
+      ctx.globalAlpha = 1;
+    };
+    const size = () => {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = c.clientWidth; h = c.clientHeight;
+      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      draw();
+    };
+    const loop = () => { t += 0.016; draw(); raf = visible && !document.hidden ? requestAnimationFrame(loop) : 0; };
+    const start = () => { if (!raf && !reduce) raf = requestAnimationFrame(loop); };
+    size(); start();
+    const io = new IntersectionObserver((e) => { visible = e[0].isIntersecting; if (visible) start(); });
+    io.observe(c);
+    const mo = new MutationObserver(() => { col = colors(); draw(); });
+    mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+    const onVis = () => { if (!document.hidden) start(); };
+    window.addEventListener('resize', size, { passive: true });
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      cancelAnimationFrame(raf); io.disconnect(); mo.disconnect();
+      window.removeEventListener('resize', size); document.removeEventListener('visibilitychange', onVis);
+    };
+  }, [ref]);
+}
+
+function useScan(figRef, outRef) {
+  useEffect(() => {
+    const fig = figRef.current;
+    if (!fig) return undefined;
+    let cur = 0; let target = 0; let raf = 0; let leaveT; let sweepRaf;
+    const paint = (p) => {
+      fig.style.setProperty('--x', `${p.toFixed(2)}%`);
+      if (outRef.current) outRef.current.textContent = `${(0.05 + (p / 100) * 0.65).toFixed(3)} THz`;
+    };
+    const tick = () => {
+      cur += (target - cur) * 0.14;
+      if (Math.abs(target - cur) < 0.05) cur = target;
+      paint(cur);
+      raf = cur !== target ? requestAnimationFrame(tick) : 0;
+    };
+    const to = (p) => { target = Math.max(0, Math.min(100, p)); if (!raf) raf = requestAnimationFrame(tick); };
+    const enter = () => { clearTimeout(auto); fig.classList.add('is-scanning'); };
+    const move = (e) => { const r = fig.getBoundingClientRect(); to(((e.clientX - r.left) / r.width) * 100); };
+    const leave = () => { to(0); leaveT = setTimeout(() => { if (target === 0) fig.classList.remove('is-scanning'); }, 500); };
+    fig.addEventListener('pointerenter', enter);
+    fig.addEventListener('pointermove', move);
+    fig.addEventListener('pointerleave', leave);
+    paint(0);
+    const auto = reduced() ? 0 : setTimeout(() => {
+      fig.classList.add('is-scanning');
+      const t0 = performance.now(); const dur = 2600;
+      const sweep = (now) => {
+        const k = Math.min(1, (now - t0) / dur);
+        const e = k < 0.5 ? 4 * k * k * k : 1 - ((-2 * k + 2) ** 3) / 2;
+        const p = Math.sin(e * Math.PI) * 100;
+        cur = p; target = p; paint(p);
+        if (k < 1) sweepRaf = requestAnimationFrame(sweep); else fig.classList.remove('is-scanning');
+      };
+      sweepRaf = requestAnimationFrame(sweep);
+    }, 1500);
+    return () => {
+      clearTimeout(auto); clearTimeout(leaveT); cancelAnimationFrame(raf); cancelAnimationFrame(sweepRaf);
+      fig.removeEventListener('pointerenter', enter); fig.removeEventListener('pointermove', move); fig.removeEventListener('pointerleave', leave);
+    };
+  }, [figRef, outRef]);
+}
+
+export default function Hero() {
+  const canvas = useRef(null);
+  const fig = useRef(null);
+  const out = useRef(null);
+  const role = useRoleCycle();
+  const [loaded, setLoaded] = useState(false);
+  useWave(canvas);
+  useScan(fig, out);
+  useEffect(() => {
+    const ready = document.fonts?.ready ?? Promise.resolve();
+    let done = false;
+    const go = () => { if (!done) { done = true; requestAnimationFrame(() => setLoaded(true)); } };
+    Promise.race([ready, new Promise((r) => setTimeout(r, 900))]).then(go);
   }, []);
 
-  const toggleVideo = async () => {
-    const video = videoRef.current;
-    if (!video) return;
-
-    if (video.paused) {
-      // Unmuting happens inside this click handler so it counts as a
-      // user-initiated gesture — required for browsers to allow audio.
-      video.muted = false;
-      setIsMuted(false);
-      try {
-        await video.play();
-        setIsPlaying(true);
-      } catch {
-        // Some browsers still refuse sound on first attempt — fall back to
-        // a muted play so the video isn't stuck, and surface an unmute hint.
-        video.muted = true;
-        setIsMuted(true);
-        await video.play().catch(() => {});
-        setIsPlaying(true);
-      }
-    } else {
-      video.pause();
-      setIsPlaying(false);
-    }
-  };
-
   return (
-    <section className="relative w-full h-screen overflow-hidden bg-black">
-      {/* Background Video */}
-      <video
-        ref={videoRef}
-        loop
-        muted={isMuted}
-        playsInline
-        preload="metadata"
-        className="absolute top-0 left-0 w-full h-full object-cover z-0"
-      >
-        <source src={heroVideo} type="video/mp4" />
-        Your browser does not support the video tag.
-      </video>
-
-      {/* Left Floating Social Bar for Large Screens */}
-      <div className="hidden lg:flex flex-col gap-6 fixed left-6 top-1/2 -translate-y-1/2 z-50 mix-blend-difference">
-        <a
-          href={socialLinks.github}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-white/60 hover:text-white transition-all duration-300 transform hover:scale-125"
-          aria-label="GitHub"
-        >
-          <GithubIcon size={20} />
-        </a>
-        <a
-          href={socialLinks.linkedin}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-white/60 hover:text-white transition-all duration-300 transform hover:scale-125"
-          aria-label="LinkedIn"
-        >
-          <LinkedinIcon size={20} />
-        </a>
-        <a
-          href={`mailto:${personalInfo.emails.primary}`}
-          className="text-white/60 hover:text-[#4f46e5] transition-all duration-300 transform hover:scale-125"
-          aria-label="Email"
-        >
-          <Mail size={20} strokeWidth={1.75} />
-        </a>
-      </div>
-
-      {/* Content Container */}
-      <div className="absolute inset-0 z-20 px-6 pb-20 md:pb-[8%] md:px-12 max-w-7xl mx-auto flex flex-col md:flex-row justify-end md:justify-between items-start md:items-end text-left w-full">
-
-        {/* Left Side: Text and Buttons */}
-        <div className="flex flex-col items-start text-left max-w-2xl w-full">
-          {/* Mobile / Hero inline socials */}
-          <div
-            data-aos="fade-up"
-            data-aos-delay="100"
-            className="flex items-center gap-4 mb-4 lg:hidden"
-          >
-            <a href={socialLinks.github} target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-white" aria-label="GitHub">
-              <GithubIcon size={20} />
-            </a>
-            <a href={socialLinks.linkedin} target="_blank" rel="noopener noreferrer" className="text-white/60 hover:text-white" aria-label="LinkedIn">
-              <LinkedinIcon size={20} />
-            </a>
-            <a href={`mailto:${personalInfo.emails.primary}`} className="text-white/60 hover:text-[#4f46e5]" aria-label="Email">
-              <Mail size={20} strokeWidth={1.75} />
-            </a>
+    <section className={`hero${loaded ? ' is-loaded' : ''}`} id="top">
+      <canvas className="hero-wave" ref={canvas} aria-hidden="true" />
+      <div className="hero-inner">
+        <div className="hero-main">
+          <div className="hero-meta">
+            <span className="status"><span className="pulse" />Open to research collaborations</span>
+            <span className="mono dim">CSIR-CSIO · {personalInfo.location}</span>
           </div>
-
-          {/* Main Heading */}
-          <h1
-            data-aos="fade-up"
-            className="text-white text-3xl md:text-5xl font-bold mb-4 tracking-tight"
-          >
-            {heroContent.greeting}, <br /> <span className="text-transparent [-webkit-text-stroke:1.5px_black]">{heroContent.titleHighlight}</span>
+          <h1 className="hero-title" aria-label={personalInfo.name}>
+            <span className="line"><span>Yavkrit</span></span>
+            <span className="line"><span>Vashishtha<em className="accent-dot">.</em></span></span>
           </h1>
-
-          {/* Subheading */}
-          <p
-            data-aos="fade-up"
-            data-aos-delay="200"
-            className="text-white text-sm md:text-lg font-semibold mb-8 max-w-md drop-shadow-md"
-          >
-            {heroContent.subtitle}
-          </p>
-
-          {/* Buttons */}
-          <div
-            data-aos="fade-up"
-            data-aos-delay="400"
-            className="flex flex-row flex-wrap items-center gap-3 w-full"
-          >
-            {/* Primary Button */}
-            <Link
-              to={heroContent.ctaPrimary.href}
-              className="px-4 py-2 md:px-6 md:py-2 text-xs md:text-base rounded-full bg-white text-black font-semibold hover:bg-gray-200 transition-all duration-300 transform hover:scale-105 shadow-md"
-            >
-              {heroContent.ctaPrimary.text}
-            </Link>
-
-            {/* Secondary Button - Glassmorphism style */}
-            <a
-              href={heroContent.ctaSecondary.href}
-              className="px-4 py-2 md:px-6 md:py-2 text-xs md:text-base rounded-full bg-black/40 border border-white text-white font-semibold hover:bg-black/60 transition-all duration-300 backdrop-blur-md"
-            >
-              {heroContent.ctaSecondary.text}
-            </a>
-
-            {/* Resume Download Button */}
-            <a
-              href={heroContent.ctaResume.href}
-              download
-              className="px-4 py-2 md:px-6 md:py-2 text-xs md:text-base rounded-full bg-transparent border border-white/50 text-white font-semibold hover:bg-white hover:text-black transition-all duration-300 backdrop-blur-md flex items-center gap-2"
-            >
-              <Download size={15} />
-              {heroContent.ctaResume.text}
-            </a>
+          <div className="hero-copy">
+            <p className="hero-lede">
+              Embedded engineer turned doctoral researcher. I build <span className="serif">firmware that ships</span> and{' '}
+              <span className="serif">imaging systems that see</span> what light can’t.
+            </p>
+            <p className="hero-roles mono" aria-live="off">
+              <span className="dim">Currently engineering&nbsp;</span><span className="role">{role}</span><span className="caret" />
+            </p>
+            <div className="hero-cta">
+              <Link to="/projects" className="btn btn-accent">View selected work <span aria-hidden="true">→</span></Link>
+              <Link to="/#contact" className="btn btn-ghost">Get in touch</Link>
+            </div>
           </div>
         </div>
-
-        {/* Right Side: Play Video Button */}
-        <div className="relative mt-8 md:mt-0 self-start md:self-auto">
-          {/* Discovery guide — bold dotted semicircle bulging outward from the opposite side, sweeping into the play/pause button, fades once played */}
-          {!isPlaying && (
-            <svg
-              className="hidden md:block absolute -top-32 -left-48 w-72 h-48 pointer-events-none text-white"
-              viewBox="0 0 230 150"
-              fill="none"
-              aria-hidden="true"
-              style={{ filter: 'drop-shadow(0 2px 5px rgba(0,0,0,0.9))' }}
-            >
-              <path
-                d="M150 10 C 215 45, 215 95, 150 130"
-                stroke="currentColor"
-                strokeWidth="5"
-                strokeLinecap="round"
-                strokeDasharray="0.1 17"
-                opacity="0.9"
-                className="animate-[dashFlow_3s_linear_infinite]"
-              />
-              <path
-                d="M150 130 l14 -8 M150 130 l16 6"
-                stroke="currentColor"
-                strokeWidth="5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                opacity="0.95"
-              />
-            </svg>
-          )}
-
-          <button
-            type="button"
-            data-aos="zoom-in"
-            data-aos-delay="600"
-            className="flex flex-row md:flex-col items-center gap-2 md:gap-3 cursor-pointer group"
-            onClick={toggleVideo}
-            aria-label={isPlaying ? 'Pause hero video' : 'Play hero video with sound'}
-          >
-            <div className="relative w-12 h-12 md:w-20 md:h-20 rounded-full border border-white/30 bg-black/20 backdrop-blur-md flex justify-center items-center group-hover:scale-110 group-hover:bg-[#4f46e5] transition-all duration-500 shadow-[0_0_30px_rgba(255,255,255,0.1)] group-hover:shadow-[0_0_40px_rgba(79,70,229,0.6)]">
-              {!isPlaying ? (
-                <Play size={20} className="text-white ml-0.5 md:ml-1 md:w-8 md:h-8" fill="currentColor" />
-              ) : (
-                <Pause size={20} className="text-white md:w-8 md:h-8" fill="currentColor" />
-              )}
-              {isPlaying && !isMuted && (
-                <span className="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-[#4f46e5] border-2 border-black/40 flex items-center justify-center">
-                  <Volume2 size={11} className="text-white" />
-                </span>
-              )}
-            </div>
-            <span className="text-white text-[10px] md:text-xs font-bold tracking-widest uppercase opacity-70 group-hover:opacity-100 transition-opacity">
-              {!isPlaying ? "Play" : isMuted ? "Playing (muted)" : "Playing"}
-            </span>
-          </button>
-        </div>
+        <figure className="scan" ref={fig} aria-label={`Portrait of ${personalInfo.name}`}>
+          <img className="scan-base" src="/images/v2/portrait-hero-1000.webp"
+            srcSet="/images/v2/portrait-hero-600.webp 600w, /images/v2/portrait-hero-1000.webp 1000w"
+            sizes="(max-width: 900px) 80vw, 30vw" width="1000" height="1502" alt={personalInfo.name} fetchPriority="high" />
+          <img className="scan-alt" src="/images/v2/portrait-tech-1000.webp"
+            srcSet="/images/v2/portrait-tech-600.webp 600w, /images/v2/portrait-tech-1000.webp 1000w"
+            sizes="(max-width: 900px) 80vw, 30vw" width="1000" height="1502" alt="" aria-hidden="true" loading="lazy" decoding="async" />
+          <span className="scan-line" aria-hidden="true" />
+          <span className="scan-corners" aria-hidden="true" />
+          <figcaption className="scan-readout mono" aria-hidden="true"><span>SUB-THz SCAN</span><span ref={out}>0.050 THz</span></figcaption>
+        </figure>
       </div>
-
-      {/* Scroll Indicator */}
-      <div
-        data-aos="fade-up"
-        data-aos-delay="800"
-        className="hidden md:block absolute bottom-8 left-1/2 transform -translate-x-1/2 z-20 pointer-events-none"
-      >
-        <div className="animate-bounce">
-          <ChevronDown size={24} strokeWidth={3} className="text-black drop-shadow-[0_1px_2px_rgba(255,255,255,0.6)]" />
-        </div>
-      </div>
+      <a href="#about" className="scroll-cue mono" aria-label="Scroll to About"><span>Scroll</span><span className="scroll-cue-line" /></a>
     </section>
   );
-};
-
-export default Hero;
+}

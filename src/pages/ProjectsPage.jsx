@@ -1,21 +1,21 @@
-import { Link } from 'react-router-dom';
-import { ArrowLeft } from 'lucide-react';
-import Projects from '../components/Projects';
+import PageHero from '../components/PageHero';
+import SectionHead from '../components/SectionHead';
+import { Cases, Capstones } from '../components/WorkList';
+import { featuredProjects, capstoneProjects } from '../lib/site';
 
-const ProjectsPage = () => {
+export default function ProjectsPage() {
   return (
     <>
-      <div className="bg-[#0a0a0a] light:bg-white pt-28 px-6 md:px-12">
-        <Link
-          to="/"
-          className="max-w-6xl mx-auto flex items-center gap-2 text-white/50 light:text-gray-500 hover:text-white light:hover:text-gray-900 text-sm font-semibold transition-colors w-fit"
-        >
-          <ArrowLeft size={15} /> Back to Home
-        </Link>
-      </div>
-      <Projects />
+      <PageHero title="Selected" accent="work." lede="Each project is a full case study — problem, approach, outcome. Open any one to read it end to end." />
+      <section className="section section-tight">
+        <div className="wrap"><Cases items={featuredProjects} /></div>
+      </section>
+      <section className="section">
+        <div className="wrap">
+          <SectionHead num="+" title="Capstones" sub="Data-science work from the IIT Madras programme." />
+          <Capstones items={capstoneProjects} />
+        </div>
+      </section>
     </>
   );
-};
-
-export default ProjectsPage;
+}

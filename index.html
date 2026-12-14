@@ -1,46 +1,43 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#0a0a0a" />
-    
-    <!-- SEO Meta Tags -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Yavkrit Vashishtha — Embedded Software Engineer & Research Scholar</title>
-    <meta name="description" content="Portfolio of Yavkrit Vashishtha — Embedded Software Engineer & PhD Scholar at CSIR-CSIO. Expert in firmware, ONVIF, Linux, THz imaging, and AI." />
+    <meta name="description" content="Portfolio of Yavkrit Vashishtha — Embedded Software Engineer & PhD Scholar at CSIR-CSIO. Firmware, ONVIF/SUNAPI, Linux/RTOS, and AI-driven sub-THz biomedical imaging." />
     <meta name="keywords" content="Yavkrit Vashishtha, Embedded Software Engineer, Firmware Engineer, ONVIF, SUNAPI, STM32, Linux, RTOS, THz Imaging, Biomedical AI, CSIR-CSIO, AcSIR, Chandigarh" />
     <meta name="author" content="Yavkrit Vashishtha" />
+    <meta name="theme-color" content="#08090b" />
+    <link rel="canonical" href="https://yavkritportfolio.site/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    <!-- Open Graph -->
-    <meta property="og:title" content="Yavkrit Vashishtha — Embedded Software Engineer & Research Scholar" />
-    <meta property="og:description" content="Embedded Software Engineer & PhD Scholar at CSIR-CSIO. Firmware, ONVIF/SUNAPI, Linux/RTOS, and AI-driven THz biomedical imaging research." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="/og-image.jpg" />
-
-    <!-- Twitter Card -->
+    <meta property="og:url" content="https://yavkritportfolio.site/" />
+    <meta property="og:title" content="Yavkrit Vashishtha — Embedded Systems & THz Research" />
+    <meta property="og:description" content="Firmware engineer turned doctoral researcher. Embedded camera platforms, Linux/RTOS, and AI-assisted sub-THz imaging at CSIR-CSIO." />
+    <meta property="og:image" content="https://yavkritportfolio.site/og-image.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Yavkrit Vashishtha — Embedded Software Engineer & Research Scholar" />
-    <meta name="twitter:description" content="Embedded Software Engineer & PhD Scholar at CSIR-CSIO. Firmware, ONVIF/SUNAPI, Linux/RTOS, and AI-driven THz biomedical imaging research." />
-    <meta name="twitter:image" content="/og-image.jpg" />
+    <meta name="twitter:image" content="https://yavkritportfolio.site/og-image.jpg" />
 
-    <!-- Google Fonts: Inter -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  </head>
-  <body>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+    <link rel="preload" as="image" href="/images/v2/portrait-hero-1000.webp" fetchpriority="high" />
     <script>
       (function () {
         try {
-          var stored = localStorage.getItem('theme');
-          var theme = stored || (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-          if (theme === 'light') document.documentElement.classList.add('light');
+          var t = localStorage.getItem('theme');
+          if (t !== 'light' && t !== 'dark') t = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', t);
         } catch (e) {}
+        document.documentElement.classList.add('js');
       })();
     </script>
-    <a href="#main-content" class="skip-link">Skip to content</a>
+  </head>
+  <body>
     <div id="root"></div>
+    <noscript><p style="padding:24px;font-family:sans-serif">This portfolio needs JavaScript. Email: yvashishtha04@gmail.com</p></noscript>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
