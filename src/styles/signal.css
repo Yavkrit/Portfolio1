@@ -721,3 +721,7 @@ body.sheet-open { overflow: hidden; }
   .skills.skills-3 .skill-col { padding: 24px 0; border-left: 0; }
   .skills.skills-3 .skill-col + .skill-col { border-top: 1px solid var(--line); }
 }
+
+/* official portrait: square, never cropped into a tall strip */
+.about-photo--square { max-width: 380px; }
+.about-photo--square img { aspect-ratio: 1 / 1; object-position: 50% 40%; }

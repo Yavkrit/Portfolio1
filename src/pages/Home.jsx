@@ -88,10 +88,9 @@ export default function Home() {
             <span className="serif">terahertz imaging</span> — building AI-assisted, contact-free maps of skin hydration across the whole foot.
           </p>
           <div className="about-grid">
-            <figure className="about-photo" data-reveal>
-              <img src="/images/v2/portrait-about-1000.webp"
-                srcSet="/images/v2/portrait-about-600.webp 600w, /images/v2/portrait-about-1000.webp 1000w"
-                sizes="(max-width: 900px) 90vw, 34vw" width="1000" height="1502" alt="Yavkrit Vashishtha, portrait" loading="lazy" decoding="async" />
+            <figure className="about-photo about-photo--square" data-reveal>
+              <img src="/images/v2/official-858.webp" srcSet="/images/v2/official-429.webp 429w, /images/v2/official-858.webp 858w"
+                sizes="(max-width: 900px) 80vw, 380px" width="858" height="858" alt="Yavkrit Vashishtha, official portrait" loading="lazy" decoding="async" />
               <figcaption className="mono"><span>Research Engineer</span><span>Chandigarh, IN</span></figcaption>
             </figure>
             <div className="about-body">
