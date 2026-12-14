@@ -41,8 +41,8 @@ function Scope() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const W = 150; const H = 38;
     c.width = W * dpr; c.height = H * dpr; ctx.scale(dpr, dpr);
+    let accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
     const draw = () => {
-      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
       ctx.clearRect(0, 0, W, H);
       ctx.beginPath(); ctx.strokeStyle = accent; ctx.lineWidth = 1.4;
       for (let x = 0; x <= W; x += 2) {
@@ -51,9 +51,17 @@ function Scope() {
       }
       ctx.stroke();
     };
-    const loop = () => { t += 0.016; draw(); raf = requestAnimationFrame(loop); };
-    if (reduced()) draw(); else raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+    let on = true;
+    const loop = () => { t += 0.016; draw(); raf = on && !document.hidden ? requestAnimationFrame(loop) : 0; };
+    const start = () => { if (!raf && on && !reduced()) raf = requestAnimationFrame(loop); };
+    const io = new IntersectionObserver((e) => { on = e[0].isIntersecting; start(); });
+    io.observe(c);
+    const mo = new MutationObserver(() => { accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim(); draw(); });
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    const onVis = () => start();
+    document.addEventListener('visibilitychange', onVis);
+    draw(); start();
+    return () => { cancelAnimationFrame(raf); io.disconnect(); mo.disconnect(); document.removeEventListener('visibilitychange', onVis); };
   }, []);
   return <canvas ref={ref} style={{ width: 150, height: 38 }} aria-hidden="true" />;
 }

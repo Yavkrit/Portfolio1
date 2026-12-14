@@ -55,21 +55,21 @@ export default function ParticlePortrait({ className = '' }) {
       oy = h - srcH * scale;
     };
 
+    let energy = 0; let assembling = true; let lastScrollK = -1;
     const draw = (now) => {
       const t = (now - t0) / 1000;
       ctx.clearRect(0, 0, w, h);
-      ctx.globalCompositeOperation = theme === 'light' ? 'source-over' : 'lighter';
-      const size = Math.max(1.15, scale * 0.8);
+      energy = 0; assembling = !reduce && t < 3.2;
+      const size = Math.max(1.3, scale * 0.92);
       const R = Math.max(70, scale * 34); const R2 = R * R;
       for (let g = 0; g < BUCKETS * 2; g += 1) {
         const tier = g % 2;
         ctx.fillStyle = colors[g >> 1];
-        ctx.globalAlpha = theme === 'light' ? (tier ? 0.9 : 0.42) : (tier ? 0.95 : 0.4);
+        ctx.globalAlpha = theme === 'light' ? (tier ? 0.9 : 0.45) : (tier ? 1 : 0.55);
         for (let i = start[g]; i < start[g + 1]; i += 1) {
           const s = seed[i];
           let gx = ox + tx[i] * scale;
           let gy = oy + ty[i] * scale;
-          if (!reduce) { gx += Math.sin(t * 1.3 + s * 6.283) * 0.55; gy += Math.cos(t * 1.1 + s * 9.1) * 0.55; }
           if (scrollK > 0) { gx += (s - 0.5) * scrollK * w * 0.8; gy -= scrollK * (90 + s * 240); }
           let k = reduce ? 1 : (t - delay[i]) / 1.7;
           if (k < 1) {
@@ -87,17 +87,21 @@ export default function ParticlePortrait({ className = '' }) {
             vx[i] = (vx[i] + (gx - px[i]) * 0.08) * 0.8;
             vy[i] = (vy[i] + (gy - py[i]) * 0.08) * 0.8;
             px[i] += vx[i]; py[i] += vy[i];
+            energy += Math.abs(vx[i]) + Math.abs(vy[i]);
           }
           ctx.fillRect(px[i], py[i], size, size);
         }
       }
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
     };
 
+    // Render on demand: keep animating only while assembling, while the cursor
+    // is in the portrait, or until the springs settle. Idle cost is zero.
     const loop = (now) => {
       draw(now);
-      raf = alive && visible && !document.hidden ? requestAnimationFrame(loop) : 0;
+      lastScrollK = scrollK;
+      const busy = assembling || mouse.active || energy > N * 0.02;
+      raf = busy && alive && visible && !document.hidden ? requestAnimationFrame(loop) : 0;
     };
     const run = () => { if (!raf && alive && N) raf = requestAnimationFrame(loop); };
 
@@ -108,11 +112,12 @@ export default function ParticlePortrait({ className = '' }) {
         const u8 = new Uint8Array(buf);
         srcW = u8[0] | (u8[1] << 8); srcH = u8[2] | (u8[3] << 8);
         const total = Math.floor((u8.length - 4) / 6);
-        const n = small ? Math.min(total, 6500) : total;
+        const n = Math.min(total, small ? 5000 : 8000);
         // read, then sort by (colour bucket, brightness tier) so each group is contiguous
         const raw = [];
-        for (let i = 0; i < n; i += 1) {
-          const o = 4 + i * 6;
+        const stride = total / n;
+        for (let k = 0; k < n; k += 1) {
+          const o = 4 + Math.floor(k * stride) * 6;
           const b = Math.min(BUCKETS - 1, Math.floor((u8[o + 5] / 256) * BUCKETS));
           const tier = u8[o + 4] > 140 ? 1 : 0;
           raw.push({ x: u8[o] | (u8[o + 1] << 8), y: u8[o + 2] | (u8[o + 3] << 8), g: b * 2 + tier });
@@ -138,12 +143,13 @@ export default function ParticlePortrait({ className = '' }) {
       })
       .catch(() => {});
 
-    const onMove = (e) => { const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.active = true; };
-    const onLeave = () => { mouse.active = false; };
+    const onMove = (e) => { const r = canvas.getBoundingClientRect(); mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top; mouse.active = true; run(); };
+    const onLeave = () => { mouse.active = false; run(); };
     const onScroll = () => {
       if (reduce) return;
       const r = host.getBoundingClientRect();
       scrollK = Math.max(0, Math.min(1, -r.top / (r.height * 0.85)));
+      if (scrollK !== lastScrollK) run();
     };
     const onResize = () => {
       if (!N) return;
@@ -153,7 +159,7 @@ export default function ParticlePortrait({ className = '' }) {
         px[i] = ox + ((px[i] - o.ox) / o.scale) * scale; py[i] = oy + ((py[i] - o.oy) / o.scale) * scale;
         sx[i] = Math.random() * w;
       }
-      if (reduce) draw(t0 + 5000);
+      if (reduce) draw(t0 + 5000); else run();
     };
     const onVis = () => { if (!document.hidden) run(); };
     const io = new IntersectionObserver((e) => { visible = e[0].isIntersecting; if (visible) run(); });
