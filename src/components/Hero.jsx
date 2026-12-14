@@ -5,7 +5,7 @@ import Magnetic from './Magnetic';
 import { personalInfo } from '../data/portfolioData';
 
 const ROLES = [
-  'sub-THz imaging pipelines', 'firmware for IP cameras', 'biomedical AI models',
+  'terahertz imaging pipelines', 'firmware for IP cameras', 'biomedical AI models',
   'Linux & RTOS systems', 'ONVIF / SUNAPI stacks', 'embedded sensor networks',
 ];
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -124,7 +124,7 @@ export default function Hero() {
       <div className="hud-layer" aria-hidden="true">
         <div className="glass hud-card hud-a">
           <span className="mono dim">Now</span>
-          <b>Ph.D. · AI × sub-THz imaging</b>
+          <b>Ph.D. · AI × THz imaging</b>
           <span className="mono">AcSIR / CSIR-CSIO</span>
         </div>
         <div className="glass hud-card hud-b">

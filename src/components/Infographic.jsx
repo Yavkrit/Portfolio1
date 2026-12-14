@@ -61,7 +61,7 @@ function Lime() {
       <Label x="200" y="120" anchor="middle">text · OOK</Label>
       <Label x="200" y="190" anchor="middle">voice · analog</Label>
       <g transform="translate(40 252)" className="ig-stats">
-        <Label x="0" y="0" accent>9600 baud</Label>
+        <Label x="0" y="0" accent>200 bps · OOK</Label>
         <Label x="110" y="0" accent>BER &lt; 1%</Label>
         <Label x="210" y="0" accent>100% @ 1 m</Label>
       </g>

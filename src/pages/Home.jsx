@@ -85,7 +85,7 @@ export default function Home() {
           <p className="statement" data-reveal>
             I spent two years writing production firmware for professional IP cameras used by{' '}
             <span className="hl">tier&#8209;1 security brands</span>. Now I’m applying that same engineering discipline to{' '}
-            <span className="serif">sub-terahertz imaging</span> — building AI-assisted, non-contact diagnostics that work across every skin tone.
+            <span className="serif">terahertz imaging</span> — building AI-assisted, contact-free maps of skin hydration across the whole foot.
           </p>
           <div className="about-grid">
             <figure className="about-photo" data-reveal>
@@ -99,11 +99,11 @@ export default function Home() {
                 <div className="stat"><b data-count="2" data-suffix="+">2+</b><span>Years in industry</span></div>
                 <div className="stat"><b>M.Tech</b><span>Advanced Instrumentation · completed</span></div>
                 <div className="stat"><b data-count="4">4</b><span>ONVIF profiles implemented</span></div>
-                <div className="stat"><b>Ph.D.</b><span>In progress · DAC‑1 cleared</span></div>
+                <div className="stat"><b>Ph.D.</b><span>In progress · Compre cleared</span></div>
               </div>
               <div className="prose" data-reveal>
                 <p>At <strong>eInfochips (an Arrow Electronics company)</strong> I implemented ONVIF Profiles S, G, T and M and SUNAPI-compliant stacks for PTZ and multi-sensor cameras in C++ on Linux, wrote STM32 peripheral drivers inside Yocto-built BSPs, and integrated REST APIs with video-management systems.</p>
-                <p>I’ve completed my <strong>M.Tech in Advanced Instrumentation</strong> and am now pursuing a <strong>Ph.D. (IDDP) at AcSIR, CSIR-CSIO</strong> — designing a compact sub-THz imaging pipeline with deep-learning enhancement for biomedical skin analysis.</p>
+                <p>I’ve completed my <strong>M.Tech in Advanced Instrumentation</strong> and am now pursuing a <strong>Ph.D. (IDDP) at AcSIR, CSIR-CSIO</strong> — developing AI-assisted computational terahertz imaging for plantar skin hydration mapping, and the TeraPlantar research software behind it.</p>
               </div>
               <div className="case-actions" data-reveal>
                 <Link to="/journey" className="btn btn-ghost">The full journey <span aria-hidden="true">→</span></Link>

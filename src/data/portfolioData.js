@@ -48,7 +48,7 @@ export const aboutContent = {
   stats: [
     { value: "2+", label: "Years Industry" },
     { value: "8.69", label: "B.Tech CGPA" },
-    { value: "DAC-1", label: "PhD Milestone" },
+    { value: "Compre", label: "Ph.D. exam cleared" },
     { value: "6+", label: "Certifications" },
   ],
   highlights: [
@@ -165,7 +165,7 @@ export const researchContent = {
     {
       title: "THz Biomedical Imaging",
       description:
-        "Designing AI-driven sub-THz imaging pipelines for non-invasive plantar skin hydration mapping using a 100 GHz CW FPA camera at CSIR-CSIO.",
+        "AI-assisted computational terahertz imaging that maps plantar skin hydration across the whole foot, without contact — plus the TeraPlantar research software.",
       stats: "Active PhD Research",
       icon: "microscope",
     },
@@ -200,14 +200,14 @@ export const leadershipList = [
   {
     title: "LIME — Self-Initiated Research",
     description:
-      "Designed, built, and tested a complete bidirectional Li-Fi communication system entirely independently during the final year of B.Tech (2022–2023) — hardware, firmware, custom PCBs, and a full research write-up, with no formal supervision or course requirement.",
+      "Designed, built, and tested a complete bidirectional Li-Fi communication system independently during the IDDP at CSIR-CSIO (2025–2026) — hardware, firmware, hand-built audio PCBs, and a full technical report for AcSIR.",
     role: "Sole Researcher & Engineer",
     badge: "Self-Driven",
   },
   {
-    title: "DAC-1 Doctoral Milestone",
+    title: "Comprehensive Examination Cleared",
     description:
-      "Successfully cleared the first Doctoral Advisory Committee review (June 2026) for THz biomedical imaging research at CSIR-CSIO — the formal checkpoint confirming the PhD research direction and progress to date.",
+      "Cleared the Ph.D. comprehensive examination together with DAC-II on 2 December 2026 at CSIR-CSIO, after DAC-1 in June 2026. Thesis: “AI-Assisted Computational Terahertz Imaging for Plantar Skin Hydration Mapping”.",
     role: "Research Scholar",
     badge: "Milestone",
   },
@@ -230,7 +230,7 @@ export const experienceList = [
       "Designing THz-based non-invasive diagnostic imaging systems for biomedical applications",
       "Architecting embedded sensor networks and AI-driven analytics pipelines for THz signal acquisition",
       "Developing deep learning algorithms (TensorFlow/PyTorch) for biomedical data modelling and anomaly detection",
-      "DAC-1 Doctoral Advisory Committee review successfully completed — June 2026",
+      "Comprehensive examination with DAC-II cleared — December 2026 (DAC-1: June 2026)",
       "M.Tech in Advanced Instrumentation completed — 2026; Ph.D. continues under the IDDP",
     ],
     tech: ["Python", "TensorFlow", "PyTorch", "OpenCV", "THz Imaging", "Signal Processing", "Embedded Systems", "C++", "MATLAB"],
@@ -313,17 +313,18 @@ export const projects = [
     number: "01",
     icon: "microscope",
     badge: "PhD Research — AcSIR / CSIR-CSIO",
-    title: "AI-Assisted Sub-THz Plantar Imaging",
+    title: "AI-Assisted Computational THz Plantar Imaging",
     description:
-      "Designing and implementing an end-to-end computational pipeline for non-invasive plantar skin hydration mapping using a 100 GHz CW THz FPA camera (TeraSense Tera-1024, 32×32 px). Pipeline includes: multi-tile image stitching (phase-correlation registration + Gaussian-Laplacian pyramid blending), AI-based super-resolution, per-pixel dielectric model inversion for hydration extraction, and CNN/ViT-based classification across age groups. Validated against corneometer benchmark on Indian volunteers at CSIR-CSIO, Chandigarh.",
+      "Ph.D. research (thesis: “AI-Assisted Computational Terahertz Imaging for Plantar Skin Hydration Mapping”). A compact real-time THz camera records the foot as a video of overlapping strips; a forward-model reconstruction fuses every frame into a full plantar image, and AI segmentation, a 106-foot reference map and a physics-based model map relative skin hydration. Built a 55-volunteer plantar THz repository with AI scan-quality screening, and TeraPlantar — research software I developed for CSIR-CSIO.",
     problem:
-      "Current biomedical imaging methods lack a practical, non-contact, 2D spatially-resolved imaging modality that is simultaneously insensitive to skin tone variation — a critical limitation for diverse South Asian populations where melanin interference affects optical methods.",
+      "Plantar skin hydration is an important indicator of skin health; dry plantar skin is prone to cracking and ulceration. Corneometers measure one small spot at a time, by contact, and cannot show how hydration varies across the whole foot.",
     solution:
-      "Sub-THz radiation (50–700 GHz) is inherently insensitive to melanin, penetrates skin to clinically relevant depths, and interacts strongly with water content. Combining a compact CW FPA camera with an AI-driven computational pipeline enables quantitative analysis without the cost and complexity of traditional THz-TDS systems.",
+      "Terahertz waves are non-ionising and strongly absorbed by water, so they suit contact-free hydration imaging. Computational reconstruction turns the camera's small field of view into a whole-foot image, and AI handles scan-quality screening and foot segmentation.",
     results: [
-      "DAC-1 Doctoral Advisory Committee review successfully completed — June 2026",
-      "Novel end-to-end THz pipeline under active development",
-      "Age group stratified analysis ongoing with Indian volunteer cohorts",
+      "Comprehensive examination (with DAC-II) cleared — 2 December 2026",
+      "Full-foot reconstruction: SSIM to the reference improved in 20 of 20 images on an independent open dataset (median −0.06 → 0.89)",
+      "55-volunteer plantar THz repository with automatic AI scan-quality screening",
+      "TeraPlantar research software: step-by-step stitching, foot-region annotation, pixel maps, relative hydration and PDF reports",
     ],
     techTags: [
       "Python",
@@ -345,7 +346,7 @@ export const projects = [
     id: "lime",
     number: "02",
     icon: "radio",
-    badge: "Self-Initiated Research — B.Tech Final Year",
+    badge: "Independent Research — IDDP, CSIR-CSIO",
     title: "LIME — Li-Fi Integrated Message Encoder",
     description:
       "Designed and built a bidirectional free-space optical communication system from scratch — two self-contained nodes, each with an Arduino UNO, two red laser transmitters, two solar-panel photovoltaic receivers, OLED display, 4×4 keypad, and hand-built audio PCBs (TIP142 Darlington modulator + LM358 voltage follower + PAM class-D amplifier). Key innovation: adaptive OOK threshold calibration algorithm (T = L_avg + K) requiring zero user input, validated across ambient illumination from <10 lux to 800 lux. Achieved 100% text accuracy at 1 m, MOS 3.8 audio at 1 m, and simultaneous 4-channel bidirectional operation.",
@@ -358,7 +359,7 @@ export const projects = [
       "94% message accuracy at 3m node separation",
       "Audio quality MOS score: 3.8/5 at 1m",
       "Automatic threshold calibration functional across 10 to 800 lux ambient light",
-      "Less than 1% BER under controlled conditions at up to 9600 baud",
+      "Threshold set automatically in under 1 s — no multimeter, no user input",
     ],
     techTags: [
       "Arduino",
@@ -530,7 +531,7 @@ export const education = [
     institution: "Academy of Scientific and Innovative Research (AcSIR)",
     affiliation: "CSIR-CSIO, Chandigarh",
     duration: "2026 – Present",
-    grade: "In progress · DAC-1 cleared",
+    grade: "In progress · Compre cleared",
     status: "In progress",
     type: "doctoral",
   },

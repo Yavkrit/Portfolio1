@@ -6,12 +6,12 @@ import { researchContent, projects } from '../data/portfolioData';
 const thz = projects.find((p) => p.id === 'thz-imaging');
 
 const STEPS = [
-  { k: 'Acquire', t: 'Capture in sub-THz', d: 'A 100 GHz continuous-wave focal-plane-array camera (32 × 32 pixels) images the plantar skin in tiles — no contact, and blind to melanin.' },
-  { k: 'Stitch', t: 'Register & blend', d: 'Tiles are aligned with phase-correlation registration and fused with Gaussian–Laplacian pyramid blending into one seamless field.' },
-  { k: 'Enhance', t: 'AI super-resolution', d: 'A learned super-resolution stage recovers detail the coarse sensor grid cannot resolve on its own.' },
-  { k: 'Invert', t: 'Dielectric inversion', d: 'A per-pixel dielectric model turns reflected intensity into a quantitative hydration map.' },
-  { k: 'Classify', t: 'CNN / ViT analysis', d: 'Convolutional and transformer models stratify the maps across age groups.' },
-  { k: 'Validate', t: 'Clinical benchmark', d: 'Results are checked against a corneometer reference on Indian volunteer cohorts at CSIR-CSIO.' },
+  { k: 'Acquire', t: 'Video of the sole', d: 'A compact real-time terahertz camera with a small field of view records the foot as a video of overlapping strips. No contact, non-ionising.' },
+  { k: 'Screen', t: 'AI scan-quality check', d: 'Every scan in the 55-volunteer repository is verified and screened automatically by an AI quality check before it is used.' },
+  { k: 'Reconstruct', t: 'Forward-model fusion', d: 'A forward-model reconstruction combines all overlapping video frames into one complete plantar image.' },
+  { k: 'Segment', t: 'AI foot outline', d: 'AI-based segmentation finds the foot region; manual and automatic outlines can be compared side by side.' },
+  { k: 'Map', t: 'Relative hydration', d: 'A 106-foot reference map and a physics-based model turn the image into a map of relative skin hydration.' },
+  { k: 'Benchmark', t: 'Corneometer agreement', d: 'A benchmark study tests agreement with the corneometer and differences across age groups and genders.' },
 ];
 
 // one evolving visual: a 16×16 field that changes character per step
@@ -102,7 +102,7 @@ export default function ResearchPage() {
               <div className="grid" />
               <img src="/images/v2/thz-scan.webp" alt="" loading="lazy" decoding="async" />
               <div className="sweep" />
-              <figcaption className="rd mono"><span>CW FPA · 100 GHz</span><span>Age-group analysis</span></figcaption>
+              <figcaption className="rd mono"><span>55 volunteers</span><span>Compre cleared</span></figcaption>
             </figure>
           </div>
         </div>
@@ -110,7 +110,7 @@ export default function ResearchPage() {
 
       <section className="section section-ink">
         <div className="wrap">
-          <SectionHead num="01" title="The pipeline" sub="Six stages from raw sub-THz frames to a validated hydration map. Scroll through it." />
+          <SectionHead num="01" title="The pipeline" sub="Six stages, from a terahertz video of the sole to a relative hydration map. Scroll through it." />
           <Pipeline />
         </div>
       </section>
