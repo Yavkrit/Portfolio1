@@ -44,7 +44,7 @@ function Film() {
     <section className="section section-tight" id="intro">
       <div className="wrap">
         <div className={`film${playing ? ' is-playing' : ''}`} data-reveal>
-          <video ref={v} playsInline preload="metadata" src={`${introVideo}#t=0.6`} aria-label="Video introduction by Yavkrit"
+          <video ref={v} playsInline preload="metadata" src={introVideo} poster="/images/v2/film-poster.webp" aria-label="Video introduction by Yavkrit"
             onClick={toggle} onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onEnded={() => setPlaying(false)} />
           <div className="film-veil" />
           <button className="film-play" onClick={toggle} aria-label={playing ? 'Pause introduction video' : 'Play introduction video'}>
