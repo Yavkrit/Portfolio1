@@ -100,7 +100,7 @@ export default function PcbJourney() {
   let z; let fx; let fy;
   if (idx < 0) {
     // overview: leave the left ~third free for the intro text on wide screens
-    z = narrow ? fit : fit * 0.8; fx = narrow ? W / 2 : W / 2 - (size.w * 0.17) / z; fy = H / 2;
+    z = narrow ? fit : fit * 0.76; fx = narrow ? W / 2 : W / 2 - (size.w * 0.1) / z; fy = H / 2;
   } else {
     const s = STOPS[idx];
     z = fit * (narrow ? 2.4 : 1.9);
