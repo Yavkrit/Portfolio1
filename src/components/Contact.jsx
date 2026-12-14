@@ -37,11 +37,11 @@ export default function Contact() {
     const ctrl = new AbortController();
     const timer = setTimeout(() => ctrl.abort(), 15000);
     try {
-      const res = await fetch('/.netlify/functions/send-email', {
+      const res = await fetch('https://yavkritportfolio.site/.netlify/functions/send-email', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: ctrl.signal,
         body: JSON.stringify({
           firstName, lastName: rest.join(' '), email: d.email, subject: d.subject,
-          message: (d.subject ? `Subject: ${d.subject}\n\n` : '') + d.message, source: 'yavkritportfolio.site',
+          message: (d.subject ? `Subject: ${d.subject}\n\n` : '') + d.message, source: 'yavkrit.in',
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
