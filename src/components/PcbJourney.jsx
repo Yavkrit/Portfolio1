@@ -98,7 +98,10 @@ export default function PcbJourney() {
   const fit = Math.max(size.w / W, size.h / H);
   const narrow = size.w < 760;
   let z; let fx; let fy;
-  if (idx < 0) { z = fit; fx = W / 2; fy = H / 2; } else {
+  if (idx < 0) {
+    // overview: leave the left ~third free for the intro text on wide screens
+    z = narrow ? fit : fit * 0.8; fx = narrow ? W / 2 : W / 2 - (size.w * 0.17) / z; fy = H / 2;
+  } else {
     const s = STOPS[idx];
     z = fit * (narrow ? 2.4 : 1.9);
     fx = s.x + (narrow ? 0 : 170 / (z / fit)); fy = s.y + (narrow ? 120 : 0);

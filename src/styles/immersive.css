@@ -199,8 +199,8 @@
 .cap.is-in .ig-line, .cap:hover .ig-line { animation: draw 2s var(--ease) forwards; }
 
 /* ---------- PCB journey ---------- */
-.pcb { position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: #07080a; isolation: isolate; outline: none; }
-[data-theme="light"] .pcb { background: #0b1210; }
+.pcb { position: relative; height: 100svh; min-height: 620px; overflow: hidden; background: #0a1411; isolation: isolate; outline: none; }
+[data-theme="light"] .pcb { background: #0a1411; }
 .pcb-cam { position: absolute; left: 0; top: 0; width: 1600px; height: 1000px; transform-origin: 0 0; transition: transform 1.6s cubic-bezier(.7, 0, .2, 1); will-change: transform; }
 .pcb-board { width: 1600px; height: 1000px; max-width: none; }
 .pcb-bg { fill: #0a1411; }
@@ -249,12 +249,12 @@
 .pcb-vignette { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(75% 75% at 50% 50%, transparent 55%, rgba(0, 0, 0, .65)); }
 
 .pcb-intro {
-  position: absolute; left: var(--pad); bottom: clamp(32px, 7vh, 80px); z-index: 3; max-width: 560px; color: #ece8e1;
+  position: absolute; left: var(--pad); bottom: clamp(32px, 7vh, 80px); z-index: 3; max-width: 430px; color: #ece8e1;
   animation: page-in 1s var(--ease) .5s both;
 }
 .pcb-intro .mono { color: var(--accent); }
 .pcb-intro .muted { color: rgba(236, 232, 225, .7); margin: 0 0 24px; }
-.pcb-title { margin: 12px 0 14px; font-size: clamp(42px, 6.4vw, 96px); font-weight: 600; letter-spacing: -0.055em; line-height: .92; }
+.pcb-title { margin: 12px 0 14px; font-size: clamp(40px, 4.6vw, 76px); font-weight: 600; letter-spacing: -0.055em; line-height: .92; }
 .pcb-title .serif { color: var(--accent); }
 
 .pcb-card {
