@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import PageHero from '../components/PageHero';
+import PcbJourney from '../components/PcbJourney';
 import SectionHead from '../components/SectionHead';
 import { experienceList, education, leadershipList } from '../data/portfolioData';
 
@@ -36,22 +36,26 @@ function Item({ x, i }) {
   );
 }
 
-export default function ExperiencePage() {
+export default function JourneyPage() {
   return (
     <>
-      <PageHero title="Experience" lede="From the production line, to production firmware, to the research lab." />
-      <section className="section section-tight">
+      <PcbJourney />
+      <section className="section" id="experience">
         <div className="wrap">
+          <SectionHead num="01" title="In detail" sub="Every role, unpacked — what I built, with what, and for whom." />
           <div className="xp">{experienceList.map((x, i) => <Item x={x} i={i} key={x.organization} />)}</div>
         </div>
       </section>
       <section className="section">
         <div className="wrap">
-          <SectionHead num="01" title="Education" />
+          <SectionHead num="02" title="Education" sub="M.Tech complete; the Ph.D. continues." />
           <div className="edu">
             {education.map((e, i) => (
               <div className="edu-card" data-reveal style={{ '--d': `${i * 0.08}s` }} key={e.degree}>
-                <span className="mono">{e.duration}</span>
+                <div className="edu-top">
+                  <span className="mono">{e.duration}</span>
+                  {e.status && <span className={`tag${e.status === 'Completed' ? ' tag-ok' : ' tag-accent'}`}>{e.status === 'Completed' ? '✓ ' : '● '}{e.status}</span>}
+                </div>
                 <h4>{e.degree}</h4>
                 <p>{e.institution}</p>
                 <p>{e.affiliation} · {e.grade}</p>
@@ -62,7 +66,7 @@ export default function ExperiencePage() {
       </section>
       <section className="section section-ink">
         <div className="wrap">
-          <SectionHead num="02" title="Initiative" sub="Beyond the job description." />
+          <SectionHead num="03" title="Initiative" sub="Beyond the job description." />
           <div className="areas">
             {leadershipList.map((l, i) => (
               <div className="area" data-reveal style={{ '--d': `${i * 0.08}s` }} key={l.title}>

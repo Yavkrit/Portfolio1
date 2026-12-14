@@ -2,10 +2,13 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Hero from '../components/Hero';
 import SectionHead from '../components/SectionHead';
-import Contact from '../components/Contact';
+import Magnetic from '../components/Magnetic';
+import { Cases } from '../components/WorkList';
+import { STOPS } from '../lib/journey';
+import { featuredProjects } from '../lib/site';
 import introVideo from '../assets/hero video/yavkrit-hero.mp4';
 import {
-  skillsContent, technicalSkills, experienceList, projects, certificates, researchContent,
+  technicalSkills, projects, certificates, researchContent,
 } from '../data/portfolioData';
 
 const ORGS = ['eInfochips', 'Arrow Electronics', 'CSIR-CSIO', 'AcSIR New Delhi', 'Hanwha Vision', 'Honeywell', 'vivo / DBG', 'CHARUSAT'];
@@ -61,11 +64,13 @@ function Film() {
 
 const certCount = certificates.featured.reduce((n, c) => n + (c.pdfs ? c.pdfs.length : 1), 0);
 const INDEX = [
-  { to: '/experience', t: 'Experience', d: `${experienceList.length} roles — research, firmware, manufacturing` },
+  { to: '/journey', t: 'Journey', d: `${STOPS.length} stops on a circuit board — fly through the career` },
   { to: '/projects', t: 'Work', d: `${projects.length} case studies — THz, Li-Fi, cameras, data science` },
-  { to: '/research', t: 'Research', d: `${researchContent.categories.length} areas at the hardware–AI frontier` },
+  { to: '/research', t: 'Research', d: `The six-stage THz pipeline and ${researchContent.categories.length} research areas` },
+  { to: '/skills', t: 'Skills', d: `${technicalSkills.categories.length} disciplines, mapped on a radar` },
   { to: '/certifications', t: 'Certifications', d: `${certCount} certificates, viewable in full` },
   { to: '/resume', t: 'Résumé', d: 'One page, downloadable PDF' },
+  { to: '/contact', t: 'Contact', d: 'Collaborations, roles, questions' },
 ];
 
 export default function Home() {
@@ -92,16 +97,16 @@ export default function Home() {
             <div className="about-body">
               <div className="stats" data-reveal>
                 <div className="stat"><b data-count="2" data-suffix="+">2+</b><span>Years in industry</span></div>
-                <div className="stat"><b data-count="8.69" data-decimals="2">8.69</b><span>B.Tech CGPA</span></div>
+                <div className="stat"><b>M.Tech</b><span>Advanced Instrumentation · completed</span></div>
                 <div className="stat"><b data-count="4">4</b><span>ONVIF profiles implemented</span></div>
-                <div className="stat"><b>DAC‑1</b><span>PhD milestone cleared</span></div>
+                <div className="stat"><b>Ph.D.</b><span>In progress · DAC‑1 cleared</span></div>
               </div>
               <div className="prose" data-reveal>
                 <p>At <strong>eInfochips (an Arrow Electronics company)</strong> I implemented ONVIF Profiles S, G, T and M and SUNAPI-compliant stacks for PTZ and multi-sensor cameras in C++ on Linux, wrote STM32 peripheral drivers inside Yocto-built BSPs, and integrated REST APIs with video-management systems.</p>
-                <p>Today I’m pursuing an <strong>Integrated M.Tech + Ph.D. at AcSIR, CSIR-CSIO</strong> — designing a compact sub-THz imaging pipeline with deep-learning enhancement for biomedical skin analysis.</p>
+                <p>I’ve completed my <strong>M.Tech in Advanced Instrumentation</strong> and am now pursuing a <strong>Ph.D. (IDDP) at AcSIR, CSIR-CSIO</strong> — designing a compact sub-THz imaging pipeline with deep-learning enhancement for biomedical skin analysis.</p>
               </div>
               <div className="case-actions" data-reveal>
-                <Link to="/experience" className="btn btn-ghost">Full experience <span aria-hidden="true">→</span></Link>
+                <Link to="/journey" className="btn btn-ghost">The full journey <span aria-hidden="true">→</span></Link>
                 <Link to="/resume" className="btn btn-ghost">Résumé <span aria-hidden="true">→</span></Link>
               </div>
             </div>
@@ -111,24 +116,40 @@ export default function Home() {
 
       <Film />
 
-      <section className="section" id="approach">
+      <section className="section section-ink" id="journey-teaser">
         <div className="wrap">
-          <SectionHead num="02" title="Approach" sub={skillsContent.description} />
-          <div className="steps">
-            {skillsContent.cards.map((c, i) => (
-              <div className="step" data-reveal style={{ '--d': `${i * 0.08}s` }} key={c.title}>
-                <b>{c.number}</b>
-                <h4>{c.title}</h4>
-                <p>{c.text}</p>
-              </div>
+          <SectionHead num="02" title="Journey" sub="Six stops, one board. From the SMT line to terahertz." />
+          <ol className="stops" data-reveal>
+            {STOPS.map((x, i) => (
+              <li key={x.n} style={{ '--d': `${i * 0.08}s` }}>
+                <Link to="/journey" className="glass stop">
+                  <span className="stop-n">{x.n}</span>
+                  <span className="mono dim">{x.period}</span>
+                  <b>{x.title}</b>
+                  <span className="stop-org">{x.org.split('·')[0].trim()}</span>
+                </Link>
+              </li>
             ))}
+          </ol>
+          <div className="case-actions" data-reveal>
+            <Magnetic><Link to="/journey" className="btn btn-accent">Fly through the board <span aria-hidden="true">→</span></Link></Magnetic>
+          </div>
+        </div>
+      </section>
+
+      <section className="section" id="work">
+        <div className="wrap">
+          <SectionHead num="03" title="Selected work" sub="Each one is a full case study. Open any to read it end to end." />
+          <Cases items={featuredProjects} />
+          <div className="case-actions center" data-reveal>
+            <Link to="/projects" className="btn btn-ghost">All projects &amp; capstones <span aria-hidden="true">→</span></Link>
           </div>
         </div>
       </section>
 
       <section className="section section-ink" id="explore">
         <div className="wrap">
-          <SectionHead num="03" title="Explore" sub="Every part of the portfolio, one click away." />
+          <SectionHead num="04" title="Explore" sub="Every part of the portfolio, one click away." />
           <nav className="index" aria-label="Portfolio sections">
             {INDEX.map((x, i) => (
               <Link to={x.to} key={x.to} data-reveal style={{ '--d': `${i * 0.05}s` }}>
@@ -142,31 +163,16 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="section" id="skills">
+      <section className="section cta-band">
         <div className="wrap">
-          <SectionHead num="04" title="Toolkit" sub="Comfortable from the register map up to the model weights." />
-          <div className="skills skills-3">
-            {technicalSkills.categories.map((g, gi) => (
-              <div className="skill-col" data-reveal style={{ '--d': `${(gi % 3) * 0.07}s` }} key={g.title}>
-                <h4>{g.title}</h4>
-                {g.skills.map((s) => {
-                  const on = Math.round(s.level / 10);
-                  return (
-                    <div className="skill" key={s.name}>
-                      <div className="skill-top"><span>{s.name}</span><span>{s.level}</span></div>
-                      <div className="meter" role="img" aria-label={`${s.name} proficiency ${s.level} out of 100`}>
-                        {Array.from({ length: 10 }, (_, k) => <i key={k} className={k < on ? 'on' : ''} style={{ animationDelay: `${k * 0.04}s` }} />)}
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ))}
+          <p className="mono dim" data-reveal>Open to research collaborations &amp; embedded roles</p>
+          <h2 className="cta-title" data-reveal>Let’s build something<br /><span className="serif">that sees further.</span></h2>
+          <div className="hero-cta" data-reveal>
+            <Magnetic><Link to="/contact" className="btn btn-accent">Start a conversation <span aria-hidden="true">→</span></Link></Magnetic>
+            <Magnetic><Link to="/resume" className="btn btn-ghost">Résumé</Link></Magnetic>
           </div>
         </div>
       </section>
-
-      <Contact />
     </>
   );
 }

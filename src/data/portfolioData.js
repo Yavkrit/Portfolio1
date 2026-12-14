@@ -16,7 +16,7 @@ export const personalInfo = {
     secondary: "yvashishtha04@gmail.com",
   },
   summary:
-    "Embedded Software Engineer and Research Scholar with 2+ years of industry experience in firmware development, Linux-based systems, and protocol integration for IP camera platforms. Pursuing Integrated M.Tech + Ph.D. in Biomedical Instrumentation & AI at AcSIR (CSIR-CSIO), focusing on Terahertz-based diagnostic imaging.",
+    "Embedded Software Engineer and Research Scholar with 2+ years of industry experience in firmware development, Linux-based systems, and protocol integration for IP camera platforms. Completed M.Tech in Advanced Instrumentation and now pursuing a Ph.D. (IDDP) in Biomedical Instrumentation & AI at AcSIR (CSIR-CSIO), focusing on Terahertz-based diagnostic imaging.",
   resumeUrl: "/Yavkrit_Vashishtha_Resume.pdf",
 };
 
@@ -43,7 +43,7 @@ export const aboutContent = {
   bio: `Hi, my name is <span class="text-black text-xl font-black mx-1 tracking-wide uppercase">Yavkrit Vashishtha</span>, an Embedded Software Engineer and Research Scholar based in Chandigarh, India, with 2+ years of industry experience in firmware development, Linux-based systems, and protocol integration for professional IP camera platforms.`,
   bioParagraphs: [
     `At <strong>eInfochips (Arrow Electronics)</strong>, I developed production-grade firmware for PTZ and multi-sensor IP cameras, implemented ONVIF/SUNAPI-compliant protocol stacks, built RESTful API integrations, and wrote low-level peripheral drivers on STM32 microcontrollers using Yocto and ARM cross-compilation.`,
-    `Now at <strong>CSIR-CSIO, Chandigarh</strong>, I'm pursuing an Integrated M.Tech + Ph.D. at AcSIR, applying AI and deep learning to build novel non-contact biomedical imaging systems using Terahertz radiation — research at the frontier of instrumentation science.`,
+    `Now at <strong>CSIR-CSIO, Chandigarh</strong>, having completed my M.Tech in Advanced Instrumentation, I'm pursuing a Ph.D. (IDDP) at AcSIR, applying AI and deep learning to build novel non-contact biomedical imaging systems using Terahertz radiation — research at the frontier of instrumentation science.`,
   ],
   stats: [
     { value: "2+", label: "Years Industry" },
@@ -223,7 +223,7 @@ export const leadershipList = [
 export const experienceList = [
   {
     organization: "Academy of Scientific and Innovative Research (AcSIR / CSIR-CSIO)",
-    role: "Research Scholar — Integrated M.Tech + Ph.D.",
+    role: "Doctoral Research Scholar — Ph.D. (IDDP)",
     duration: "Jan 2025 – Present",
     supervisor: "Dr. Naveen Sharma (Senior Scientist, CSIR-CSIO; Professor, AcSIR)",
     skills: [
@@ -231,6 +231,7 @@ export const experienceList = [
       "Architecting embedded sensor networks and AI-driven analytics pipelines for THz signal acquisition",
       "Developing deep learning algorithms (TensorFlow/PyTorch) for biomedical data modelling and anomaly detection",
       "DAC-1 Doctoral Advisory Committee review successfully completed — June 2026",
+      "M.Tech in Advanced Instrumentation completed — 2026; Ph.D. continues under the IDDP",
     ],
     tech: ["Python", "TensorFlow", "PyTorch", "OpenCV", "THz Imaging", "Signal Processing", "Embedded Systems", "C++", "MATLAB"],
   },
@@ -524,12 +525,23 @@ export const certificates = {
 
 export const education = [
   {
-    degree: "Integrated Dual Degree — M.Tech + Ph.D.",
+    degree: "Ph.D. — Integrated Dual Degree Programme (IDDP)",
     field: "Biomedical Instrumentation, AI & Embedded Systems",
     institution: "Academy of Scientific and Innovative Research (AcSIR)",
     affiliation: "CSIR-CSIO, Chandigarh",
-    duration: "Jan 2025 – Present",
-    grade: "Enrolled",
+    duration: "2026 – Present",
+    grade: "In progress · DAC-1 cleared",
+    status: "In progress",
+    type: "doctoral",
+  },
+  {
+    degree: "M.Tech — Advanced Instrumentation",
+    field: "Advanced Instrumentation",
+    institution: "Academy of Scientific and Innovative Research (AcSIR)",
+    affiliation: "CSIR-CSIO, Chandigarh",
+    duration: "Jan 2025 – 2026",
+    grade: "Completed",
+    status: "Completed",
     type: "postgrad",
   },
   {
@@ -549,6 +561,6 @@ export const footerContent = {
     "C++ · Linux · RTOS · ONVIF",
     "THz Biomedical Research",
   ],
-  credential: "Integrated M.Tech + Ph.D. — AcSIR / CSIR-CSIO",
+  credential: "M.Tech (Advanced Instrumentation) · Ph.D. in progress — AcSIR / CSIR-CSIO",
   copyright: `© ${new Date().getFullYear()} Yavkrit Vashishtha · Built with precision & passion`,
 };

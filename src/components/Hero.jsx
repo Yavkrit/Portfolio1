@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import ParticlePortrait from './ParticlePortrait';
+import Magnetic from './Magnetic';
 import { personalInfo } from '../data/portfolioData';
 
 const ROLES = [
-  'firmware systems', 'THz imaging pipelines', 'embedded camera platforms',
-  'biomedical AI models', 'Linux-based systems', 'real-time RTOS applications',
+  'sub-THz imaging pipelines', 'firmware for IP cameras', 'biomedical AI models',
+  'Linux & RTOS systems', 'ONVIF / SUNAPI stacks', 'embedded sensor networks',
 ];
 const reduced = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -16,13 +18,13 @@ function useRoleCycle() {
     const wait = (ms) => new Promise((r) => { timer = setTimeout(r, ms); });
     (async () => {
       while (alive) {
-        await wait(2400);
+        await wait(2600);
         if (document.hidden) continue;
         let cur = ROLES[i];
-        while (alive && cur.length) { cur = cur.slice(0, -1); setText(cur); await wait(18); }
+        while (alive && cur.length) { cur = cur.slice(0, -1); setText(cur); await wait(16); }
         i = (i + 1) % ROLES.length;
         const next = ROLES[i];
-        for (let n = 1; alive && n <= next.length; n += 1) { setText(next.slice(0, n)); await wait(38); }
+        for (let n = 1; alive && n <= next.length; n += 1) { setText(next.slice(0, n)); await wait(34); }
       }
     })();
     return () => { alive = false; clearTimeout(timer); };
@@ -30,112 +32,37 @@ function useRoleCycle() {
   return text;
 }
 
-function useWave(ref) {
+// tiny live oscilloscope for the "signal" HUD card
+function Scope() {
+  const ref = useRef(null);
   useEffect(() => {
-    const c = ref.current;
-    if (!c?.getContext) return undefined;
-    const ctx = c.getContext('2d');
-    const root = document.documentElement;
-    let w = 0; let h = 0; let t = 0; let raf = 0; let visible = true;
-    const reduce = reduced();
-    const colors = () => {
-      const cs = getComputedStyle(root);
-      return { fg: cs.getPropertyValue('--fg').trim(), accent: cs.getPropertyValue('--accent').trim() };
-    };
-    let col = colors();
-    const line = (baseY, amp, freq, speed, phase, color, alpha, width) => {
-      ctx.beginPath(); ctx.strokeStyle = color; ctx.globalAlpha = alpha; ctx.lineWidth = width;
-      const step = Math.max(4, w / 260);
-      for (let x = -10; x <= w + 10; x += step) {
-        const nx = x / w;
-        const env = Math.exp(-(((nx - 0.55) / 0.34) ** 2));
-        const y = baseY + Math.sin(nx * freq + t * speed + phase) * amp * env
-          + Math.sin(nx * freq * 2.3 - t * speed * 0.7 + phase) * amp * 0.25 * env;
-        if (x <= -10) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    const c = ref.current; const ctx = c.getContext('2d');
+    let raf = 0; let t = 0;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const W = 150; const H = 38;
+    c.width = W * dpr; c.height = H * dpr; ctx.scale(dpr, dpr);
+    const draw = () => {
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+      ctx.clearRect(0, 0, W, H);
+      ctx.beginPath(); ctx.strokeStyle = accent; ctx.lineWidth = 1.4;
+      for (let x = 0; x <= W; x += 2) {
+        const y = H / 2 + Math.sin(x * 0.14 + t * 3) * 9 * Math.sin(x * 0.02 + t * 0.6) + Math.sin(x * 0.5 - t * 5) * 1.5;
+        if (x) ctx.lineTo(x, y); else ctx.moveTo(x, y);
       }
       ctx.stroke();
     };
-    const draw = () => {
-      ctx.clearRect(0, 0, w, h);
-      const base = h * 0.72;
-      for (let k = 0; k < 5; k += 1) line(base + k * 7, 26 + k * 4, 9 + k * 0.6, 0.6 + k * 0.05, k * 0.7, col.fg, 0.05 + (4 - k) * 0.012, 1);
-      line(base, 34, 10, 0.8, 0.3, col.accent, 0.55, 1.4);
-      ctx.globalAlpha = 1;
-    };
-    const size = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      w = c.clientWidth; h = c.clientHeight;
-      c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      draw();
-    };
-    const loop = () => { t += 0.016; draw(); raf = visible && !document.hidden ? requestAnimationFrame(loop) : 0; };
-    const start = () => { if (!raf && !reduce) raf = requestAnimationFrame(loop); };
-    size(); start();
-    const io = new IntersectionObserver((e) => { visible = e[0].isIntersecting; if (visible) start(); });
-    io.observe(c);
-    const mo = new MutationObserver(() => { col = colors(); draw(); });
-    mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] });
-    const onVis = () => { if (!document.hidden) start(); };
-    window.addEventListener('resize', size, { passive: true });
-    document.addEventListener('visibilitychange', onVis);
-    return () => {
-      cancelAnimationFrame(raf); io.disconnect(); mo.disconnect();
-      window.removeEventListener('resize', size); document.removeEventListener('visibilitychange', onVis);
-    };
-  }, [ref]);
-}
-
-function useScan(figRef, outRef) {
-  useEffect(() => {
-    const fig = figRef.current;
-    if (!fig) return undefined;
-    let cur = 0; let target = 0; let raf = 0; let leaveT; let sweepRaf;
-    const paint = (p) => {
-      fig.style.setProperty('--x', `${p.toFixed(2)}%`);
-      if (outRef.current) outRef.current.textContent = `${(0.05 + (p / 100) * 0.65).toFixed(3)} THz`;
-    };
-    const tick = () => {
-      cur += (target - cur) * 0.14;
-      if (Math.abs(target - cur) < 0.05) cur = target;
-      paint(cur);
-      raf = cur !== target ? requestAnimationFrame(tick) : 0;
-    };
-    const to = (p) => { target = Math.max(0, Math.min(100, p)); if (!raf) raf = requestAnimationFrame(tick); };
-    const enter = () => { clearTimeout(auto); fig.classList.add('is-scanning'); };
-    const move = (e) => { const r = fig.getBoundingClientRect(); to(((e.clientX - r.left) / r.width) * 100); };
-    const leave = () => { to(0); leaveT = setTimeout(() => { if (target === 0) fig.classList.remove('is-scanning'); }, 500); };
-    fig.addEventListener('pointerenter', enter);
-    fig.addEventListener('pointermove', move);
-    fig.addEventListener('pointerleave', leave);
-    paint(0);
-    const auto = reduced() ? 0 : setTimeout(() => {
-      fig.classList.add('is-scanning');
-      const t0 = performance.now(); const dur = 2600;
-      const sweep = (now) => {
-        const k = Math.min(1, (now - t0) / dur);
-        const e = k < 0.5 ? 4 * k * k * k : 1 - ((-2 * k + 2) ** 3) / 2;
-        const p = Math.sin(e * Math.PI) * 100;
-        cur = p; target = p; paint(p);
-        if (k < 1) sweepRaf = requestAnimationFrame(sweep); else fig.classList.remove('is-scanning');
-      };
-      sweepRaf = requestAnimationFrame(sweep);
-    }, 1500);
-    return () => {
-      clearTimeout(auto); clearTimeout(leaveT); cancelAnimationFrame(raf); cancelAnimationFrame(sweepRaf);
-      fig.removeEventListener('pointerenter', enter); fig.removeEventListener('pointermove', move); fig.removeEventListener('pointerleave', leave);
-    };
-  }, [figRef, outRef]);
+    const loop = () => { t += 0.016; draw(); raf = requestAnimationFrame(loop); };
+    if (reduced()) draw(); else raf = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+  return <canvas ref={ref} style={{ width: 150, height: 38 }} aria-hidden="true" />;
 }
 
 export default function Hero() {
-  const canvas = useRef(null);
-  const fig = useRef(null);
-  const out = useRef(null);
   const role = useRoleCycle();
   const [loaded, setLoaded] = useState(false);
-  useWave(canvas);
-  useScan(fig, out);
+  const stage = useRef(null);
+
   useEffect(() => {
     const ready = document.fonts?.ready ?? Promise.resolve();
     let done = false;
@@ -143,46 +70,73 @@ export default function Hero() {
     Promise.race([ready, new Promise((r) => setTimeout(r, 900))]).then(go);
   }, []);
 
+  // gentle parallax on the HUD cards
+  useEffect(() => {
+    const el = stage.current;
+    if (!el || reduced() || window.matchMedia('(pointer: coarse)').matches) return undefined;
+    let raf = 0; let mx = 0; let my = 0;
+    const onMove = (e) => {
+      mx = e.clientX / window.innerWidth - 0.5; my = e.clientY / window.innerHeight - 0.5;
+      if (!raf) raf = requestAnimationFrame(() => { el.style.setProperty('--mx', mx.toFixed(3)); el.style.setProperty('--my', my.toFixed(3)); raf = 0; });
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    return () => { window.removeEventListener('pointermove', onMove); cancelAnimationFrame(raf); };
+  }, []);
+
   return (
-    <section className={`hero${loaded ? ' is-loaded' : ''}`} id="top">
-      <canvas className="hero-wave" ref={canvas} aria-hidden="true" />
-      <div className="hero-inner">
-        <div className="hero-main">
-          <div className="hero-meta">
-            <span className="status"><span className="pulse" />Open to research collaborations</span>
-            <span className="mono dim">CSIR-CSIO · {personalInfo.location}</span>
-          </div>
-          <h1 className="hero-title" aria-label={personalInfo.name}>
+    <section className={`hero-x${loaded ? ' is-loaded' : ''}`} id="top" ref={stage}>
+      <div className="hero-x-glow" aria-hidden="true" />
+      <div className="hero-x-grid" aria-hidden="true" />
+
+      <div className="hero-x-portrait">
+        <ParticlePortrait />
+        <img className="hero-x-fallback" src="/images/v2/portrait-hero-600.webp" alt="" aria-hidden="true" />
+      </div>
+
+      <div className="hero-x-inner wrap">
+        <div className="hero-x-copy">
+          <p className="hero-x-kicker mono"><span className="pulse" />Embedded engineer · Doctoral researcher</p>
+          <h1 className="hero-x-title" aria-label={personalInfo.name}>
             <span className="line"><span>Yavkrit</span></span>
             <span className="line"><span>Vashishtha<em className="accent-dot">.</em></span></span>
           </h1>
-          <div className="hero-copy">
-            <p className="hero-lede">
-              Embedded engineer turned doctoral researcher. I build <span className="serif">firmware that ships</span> and{' '}
-              <span className="serif">imaging systems that see</span> what light can’t.
-            </p>
-            <p className="hero-roles mono" aria-live="off">
-              <span className="dim">Currently engineering&nbsp;</span><span className="role">{role}</span><span className="caret" />
-            </p>
-            <div className="hero-cta">
-              <Link to="/projects" className="btn btn-accent">View selected work <span aria-hidden="true">→</span></Link>
-              <Link to="/#contact" className="btn btn-ghost">Get in touch</Link>
-            </div>
+          <p className="hero-x-lede">
+            I build <span className="serif">firmware that ships</span> and <span className="serif">imaging systems that see</span> what light can’t.
+          </p>
+          <p className="hero-roles mono" aria-live="off">
+            <span className="dim">Now engineering&nbsp;</span><span className="role">{role}</span><span className="caret" />
+          </p>
+          <div className="hero-cta">
+            <Magnetic><Link to="/journey" className="btn btn-accent">Take the journey <span aria-hidden="true">→</span></Link></Magnetic>
+            <Magnetic><Link to="/projects" className="btn btn-ghost">Selected work</Link></Magnetic>
           </div>
         </div>
-        <figure className="scan" ref={fig} aria-label={`Portrait of ${personalInfo.name}`}>
-          <img className="scan-base" src="/images/v2/portrait-hero-1000.webp"
-            srcSet="/images/v2/portrait-hero-600.webp 600w, /images/v2/portrait-hero-1000.webp 1000w"
-            sizes="(max-width: 900px) 80vw, 30vw" width="1000" height="1502" alt={personalInfo.name} fetchPriority="high" />
-          <img className="scan-alt" src="/images/v2/portrait-tech-1000.webp"
-            srcSet="/images/v2/portrait-tech-600.webp 600w, /images/v2/portrait-tech-1000.webp 1000w"
-            sizes="(max-width: 900px) 80vw, 30vw" width="1000" height="1502" alt="" aria-hidden="true" loading="lazy" decoding="async" />
-          <span className="scan-line" aria-hidden="true" />
-          <span className="scan-corners" aria-hidden="true" />
-          <figcaption className="scan-readout mono" aria-hidden="true"><span>SUB-THz SCAN</span><span ref={out}>0.050 THz</span></figcaption>
-        </figure>
       </div>
-      <a href="#about" className="scroll-cue mono" aria-label="Scroll to About"><span>Scroll</span><span className="scroll-cue-line" /></a>
+
+      <div className="hud-layer" aria-hidden="true">
+        <div className="glass hud-card hud-a">
+          <span className="mono dim">Now</span>
+          <b>Ph.D. · AI × sub-THz imaging</b>
+          <span className="mono">AcSIR / CSIR-CSIO</span>
+        </div>
+        <div className="glass hud-card hud-b">
+          <span className="hud-check">✓</span>
+          <div><b>M.Tech completed</b><span className="mono dim">Advanced Instrumentation</span></div>
+        </div>
+        <div className="glass hud-card hud-c">
+          <span className="mono dim">Signal · 100 GHz</span>
+          <Scope />
+        </div>
+        <div className="glass hud-card hud-d">
+          <b className="hud-big">2+</b><span className="mono dim">years of production<br />firmware</span>
+        </div>
+      </div>
+
+      <div className="hero-x-foot wrap" aria-hidden="true">
+        <span className="mono dim">Chandigarh · IN</span>
+        <span className="mono dim hero-x-scroll"><i />Scroll to explore</span>
+        <span className="mono dim">Move your cursor through the portrait</span>
+      </div>
     </section>
   );
 }
